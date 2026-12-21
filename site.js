@@ -116,7 +116,7 @@ if (!calm) {
   root.classList.add('d3');
   const late = setTimeout(() => giveUp('бавно зареждане'), 25000);
   canvas.addEventListener('webglcontextlost', () => giveUp('загубен контекст'));
-  import('./3d/maklub.js?v=2').then(x => x.createMaklub(canvas, { small: innerWidth < 700 })).then(x => { clearTimeout(late); if (dead) x.dispose(); else run(m = x); }).catch(e => { clearTimeout(late); giveUp(e); });
+  import('./3d/maklub.js?v=3').then(x => x.createMaklub(canvas, { small: innerWidth < 700 })).then(x => { clearTimeout(late); if (dead) x.dispose(); else run(m = x); }).catch(e => { clearTimeout(late); giveUp(e); });
 
   // побира сандвича (uw × uh единици) в свободния правоъгълник на сцената
   const fit = (x, y, w, h, uw, uh, ty, el) => { const px = Math.min(w / uw, h / uh); return { px, dist: H / (.4617 * px), dx: x + w / 2 - W / 2, dy: y + h / 2 - H / 2, ty, el }; };
