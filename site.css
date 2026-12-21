@@ -10,7 +10,7 @@
   --fon: #F2F1EF; --cherno: #0B0B0B; --or: #F7941D; --zeleno: #1E9E4A; --cherveno: #D9363E; --sivo: #55514B;
   --g: clamp(16px, 3.4vw, 48px); --glava: 68px; --lenta: 0px;
   --slab: Bitter, Rockwell, "Roboto Slab", serif; --cond: SofiaCond, "Arial Narrow", sans-serif;
-  --krivа: cubic-bezier(.3, .7, .25, 1);
+  --kriva: cubic-bezier(.3, .7, .25, 1);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--glava) + 16px); -webkit-text-size-adjust: 100%; }
@@ -28,8 +28,8 @@ h3 { font: 900 21px/1.15 var(--slab); letter-spacing: -.01em; text-wrap: balance
 .str { width: 20px; height: 14px; flex: none; }
 
 /* бутон: обръща се и показва втората си страна */
-.btn { position: relative; display: block; height: 54px; padding: 0; border: 0; background: none; color: var(--cherno); font: 800 21px/1 var(--cond); text-decoration: none; white-space: nowrap; cursor: pointer; perspective: 700px; transition: transform .15s var(--krivа); -webkit-tap-highlight-color: transparent; }
-.btn__in { display: grid; height: 100%; transform-style: preserve-3d; transition: transform .24s var(--krivа); pointer-events: none; }
+.btn { position: relative; display: block; height: 54px; padding: 0; border: 0; background: none; color: var(--cherno); font: 800 21px/1 var(--cond); text-decoration: none; white-space: nowrap; cursor: pointer; perspective: 700px; transition: transform .15s var(--kriva); -webkit-tap-highlight-color: transparent; }
+.btn__in { display: grid; height: 100%; transform-style: preserve-3d; transition: transform .24s var(--kriva); pointer-events: none; }
 .btn__in > span { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 22px 2px; border-radius: 3px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .btn__in > span + span { transform: rotateX(180deg); }
 .btn--or .btn__in > span, .btn--ch .btn__in > span + span { background: var(--or); color: var(--cherno); }
@@ -44,12 +44,74 @@ h3 { font: 900 21px/1.15 var(--slab); letter-spacing: -.01em; text-wrap: balance
 .glava__logo { margin-right: auto; }
 .glava__logo img { width: 72px; }
 .glava nav { display: flex; gap: clamp(12px, 2.4vw, 32px); }
-.glava nav a { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font: 700 19px/1 var(--cond); text-decoration: none; background: linear-gradient(var(--or), var(--or)) 0 calc(50% + 14px) / 0 3px no-repeat; transition: background-size .2s var(--krivа); }
+.glava nav a { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font: 700 19px/1 var(--cond); text-decoration: none; background: linear-gradient(var(--or), var(--or)) 0 calc(50% + 14px) / 0 3px no-repeat; transition: background-size .2s var(--kriva); }
 .glava nav a:hover, .glava nav a:focus-visible { background-size: 100% 3px; }
 .glava__por { height: 46px; width: 156px; }
 .glava__por .btn__in > span { padding-inline: 10px; }
-.porachka { position: fixed; inset: calc(var(--glava) + 6px) max(var(--g), (100vw - 1344px) / 2) auto auto; margin: 0; padding: 12px; width: 280px; border: 3px solid var(--cherno); border-radius: 3px; background: var(--fon); }
-.porachka:popover-open { display: grid; gap: 10px; }
+.btn[data-broi]::after, .obrat__a[data-broi]::after { content: attr(data-broi); position: absolute; top: -8px; right: -8px; min-width: 26px; padding: 4px 6px 5px; border-radius: 3px; background: var(--cherno); color: var(--fon); font: 800 18px/1 var(--cond); text-align: center; }
+.skrit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* поръчка: ястията отляво, сумата в двете приложения отдясно */
+.porachka { width: min(1120px, 100vw - 32px); height: min(660px, 100dvh - 32px); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 3px; background: var(--fon); color: var(--cherno); overflow: hidden; opacity: 0; transform: perspective(1600px) rotateX(-18deg); transform-origin: 50% 0; transition: transform .28s var(--kriva), opacity .2s, display .28s allow-discrete, overlay .28s allow-discrete; }
+.porachka[open] { display: grid; grid-template-columns: minmax(0, 1fr) 372px; opacity: 1; transform: none; }
+@starting-style { .porachka[open] { opacity: 0; transform: perspective(1600px) rotateX(-18deg); } }
+.porachka::backdrop { background: rgb(11 11 11 / .74); }
+.por__menu { display: flex; flex-direction: column; gap: 16px; min-height: 0; padding: 26px 32px 0; }
+.por__menu h2 { font-size: 54px; line-height: 1; outline: 0; }
+.por__kat { display: flex; flex: none; }
+.por__kat button { flex: 1 1 auto; height: 48px; padding: 0 8px 2px; border: 0; background: none; color: inherit; font: 800 21px/1 var(--cond); white-space: nowrap; cursor: pointer; }
+.por__kat button[aria-pressed="true"] { background: var(--cherno); color: var(--fon); }
+.por__kat button:focus-visible { outline-offset: -3px; }
+.por__kat button[aria-pressed="true"]:focus-visible { outline-color: var(--or); }
+@media (hover: hover) { .por__kat button:not([aria-pressed="true"]):hover { background: var(--or); } }
+.por__kat [data-kat="izbrani"] { display: none; }
+.por__yastia { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: -6px; padding: 0 6px 20px; }
+.por__yastia ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+.por__yastia ul[hidden] { display: none; }
+.por__yastia li { display: flex; gap: 14px; padding: 14px 0; border-top: 2px solid var(--cherno); }
+.por__yastia img { width: 112px; height: 112px; flex: none; object-fit: cover; }
+.por__yastia li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.por__yastia h3 { font-size: 18px; line-height: 1.12; }
+.por__yastia p { margin-bottom: 6px; font: 700 17px/1.2 var(--cond); color: var(--sivo); }
+
+/* „Добави“ се обръща и отзад е броят */
+.br { width: 136px; height: 44px; margin-top: auto; perspective: 600px; }
+.br__in { position: relative; height: 100%; transform-style: preserve-3d; transition: transform .24s var(--kriva); }
+.ima .br__in { transform: rotateX(180deg); }
+.br__a, .br__b { position: absolute; inset: 0; border-radius: 3px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.br button { height: 44px; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.br .br__a { width: 100%; background: var(--or); color: var(--cherno); font: 800 20px/1 var(--cond); }
+.br__b { display: flex; align-items: center; justify-content: space-between; background: var(--cherno); color: var(--fon); transform: rotateX(180deg); }
+.br__b b { font: 900 20px/1 var(--slab); }
+.br__b button, .por__izbrani button { width: 44px; padding: 0; background: none; color: inherit; font: 800 27px/1 var(--cond); }
+.br button:active { transform: scale(.94); }
+.br__b button:focus-visible { outline-color: var(--or); outline-offset: -4px; }
+
+.por__suma { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 28px 26px 24px; background: var(--cherno); color: var(--fon); }
+.por__suma :focus-visible { outline-color: var(--fon); }
+.por__suma h3 { font-size: 25px; padding-right: 40px; }
+.por__izbrani, .por__prazno { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; font: 700 21px/1.15 var(--cond); }
+.por__izbrani li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.por__izbrani li[hidden], .por__izbrani:not(.ima), .por__izbrani.ima + .por__prazno { display: none; }
+.por__izbrani button { flex: none; height: 44px; border: 0; cursor: pointer; }
+.por__app { display: grid; gap: 14px; flex: none; }
+.por__belezhka { flex: none; font-size: 16px; line-height: 1.4; color: #B9B4AC; }
+.por__zatvori { position: absolute; top: 18px; right: 14px; width: 48px; height: 48px; padding: 13px; border: 0; background: none; color: var(--fon); cursor: pointer; }
+.por__zatvori:focus-visible { outline-color: var(--fon); outline-offset: -4px; }
+
+/* приложение: по-евтиното се обръща и става оранжево */
+.app { display: block; height: 104px; perspective: 900px; text-decoration: none; color: var(--cherno); transition: transform .15s var(--kriva); -webkit-tap-highlight-color: transparent; }
+.app:active { transform: translateY(3px) scale(.98); }
+.app__in { position: relative; display: block; height: 100%; transform-style: preserve-3d; transition: transform .32s var(--kriva); }
+.app.evtino .app__in { transform: rotateX(180deg); }
+.app__lice { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 13px 18px 14px; border-radius: 3px; background: var(--fon); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.app__lice + .app__lice { background: var(--or); transform: rotateX(180deg); }
+.app__ime { display: flex; align-items: center; justify-content: space-between; font: 900 28px/1 var(--slab); }
+.app__ime .str { transition: transform .2s var(--kriva); }
+@media (hover: hover) { .app:hover .str { transform: translateX(6px); } }
+.app__red { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; white-space: nowrap; }
+.app__suma { font: 900 36px/1 var(--slab); letter-spacing: -.02em; }
+.app__razlika { font: 700 18px/1.15 var(--cond); }
 
 /* първи екран */
 .geroi { position: relative; }
@@ -65,14 +127,18 @@ h1 { font: inherit; transform-origin: 50% 40%; }
 .geroi__dolu { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 40px; }
 .geroi__dolu p { max-width: 33em; text-wrap: pretty; }
 .cyalo { white-space: nowrap; }
-.obarnat { display: inline-block; font-weight: 800; transition: transform .5s var(--krivа); }
+.obarnat { display: inline-block; font-weight: 800; transition: transform .5s var(--kriva); }
 .butoni { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* с 3D: сцената стои залепена, докато сандвичът се разтваря и затваря */
 .d3 .geroi { height: calc(100svh - var(--glava) + 170svh); }
 .d3 .scena { position: sticky; top: var(--glava); height: calc(100svh - var(--glava)); width: 100%; margin: 0; padding-inline: max(var(--g), (100% - 1344px) / 2); container-type: size; justify-content: space-between; overflow: clip; }
-.d3 .geroi__snimka { display: none; }
-.d3 .geroi canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity .2s; }
+.d3 .geroi__snimka, .geroi__kadar { display: none; }
+/* кадър от самия 3D модел: вижда се веднага, докато 3D-то се тегли */
+.d3 .geroi__kadar { display: block; position: absolute; left: 0; top: 0; transform-origin: 0 0; background: url(3d/kadar-m.avif?v=2) 0 0 / 100% 100% no-repeat; opacity: 0; }
+@media (min-width: 700px) { .d3 .geroi__kadar { background-image: url(3d/kadar.avif?v=2); } }
+.d3.gotovo .geroi__kadar { display: none; }
+.d3 .geroi canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; opacity: 0; }
 .d3 .geroi canvas:active { cursor: grabbing; }
 .d3.gotovo .geroi canvas { opacity: 1; }
 .d3 .geroi__dolu { position: relative; z-index: 2; pointer-events: none; }
@@ -101,7 +167,7 @@ h1 { font: inherit; transform-origin: 50% 40%; }
 .kategorii a:focus-visible { z-index: 1; }
 @media (hover: hover) { .kategorii a:not([aria-selected="true"]):hover { background: var(--or); } }
 .paneli { perspective: 1600px; }
-.panel { transform-origin: 50% 0; transition: transform .24s var(--krivа), opacity .2s; }
+.panel { transform-origin: 50% 0; transition: transform .24s var(--kriva), opacity .2s; }
 .panel + .panel { margin-top: 48px; }
 .js .panel + .panel { margin-top: 0; }
 .panel[hidden] { display: none; }
@@ -129,17 +195,18 @@ h1 { font: inherit; transform-origin: 50% 40%; }
 
 /* снимка, която се обръща и отзад е поръчката */
 .obrat { perspective: 1100px; }
-.obrat__in { position: relative; aspect-ratio: 1; transform-style: preserve-3d; transition: transform .25s var(--krivа); }
+.obrat__in { position: relative; aspect-ratio: 1; transform-style: preserve-3d; transition: transform .25s var(--kriva); }
 .obrat__a, .obrat__b { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .obrat__a { padding: 0; border: 0; background: var(--cherno); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .obrat__a img { width: 100%; height: 100%; object-fit: cover; }
 .obrat__znak { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 44px; height: 44px; background: var(--or); color: var(--cherno); }
 .obrat__znak svg { width: 24px; }
-.obrat__b { display: grid; transform: rotateX(180deg); }
-.obrat__b a { display: flex; align-items: center; justify-content: center; gap: 12px; font: 900 clamp(24px, 2.4vw, 34px)/1 var(--slab); text-decoration: none; background: var(--or); }
-.obrat__b a + a { background: var(--cherno); color: var(--fon); }
-.obrat__b a:focus-visible { outline-offset: -8px; }
-.obrat__b a + a:focus-visible { outline-color: var(--fon); }
+.obrat__b { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 2px; transform: rotateX(180deg); }
+.obrat__b > * { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; border: 0; font: 900 clamp(22px, 2vw, 30px)/1 var(--slab); text-decoration: none; background: var(--cherno); color: var(--fon); cursor: pointer; }
+.obrat__b .obrat__dobavi { grid-column: 1 / -1; padding: 0; background: var(--or); color: var(--cherno); font-size: clamp(26px, 2.6vw, 40px); }
+.obrat__b > :focus-visible { outline-offset: -8px; }
+.obrat__b a:focus-visible { outline-color: var(--fon); }
+.obrat__a[data-broi]::after { top: 0; right: 0; min-width: 36px; padding: 8px 8px 9px; border-radius: 0; font-size: 22px; }
 .obarnato .obrat__in { transform: rotateX(180deg); }
 @media (hover: hover) { .obrat:not(.obarnato):hover .obrat__in { transform: rotateX(16deg); } }
 
@@ -179,6 +246,12 @@ h1 { font: inherit; transform-origin: 50% 40%; }
 .lenta { display: none; }
 
 @media (max-width: 999px) {
+  .porachka[open] { grid-template-columns: minmax(0, 1fr) 320px; }
+  .por__menu { padding-inline: 22px; }
+  .por__kat { overflow-x: auto; scrollbar-width: none; }
+  .por__kat button { flex: none; padding-inline: 13px; }
+  .por__yastia ul { grid-template-columns: minmax(0, 1fr); }
+  .app__suma { font-size: 28px; }
   .yastia { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .yastia--napitki { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .yastia--edno .yastie { grid-column: span 2; }
@@ -196,8 +269,30 @@ h1 { font: inherit; transform-origin: 50% 40%; }
   .glava__por { display: none; }
   .glava__logo img { width: 62px; }
   .glava nav { gap: min(16px, 3.6vw); }
-  .porachka { inset: auto var(--g) calc(var(--lenta) + 8px); width: auto; }
-  .lenta { position: fixed; inset: auto 0 0; z-index: 9; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px var(--g) calc(8px + env(safe-area-inset-bottom)); background: var(--cherno); transition: transform .2s var(--krivа); }
+  html:has(.porachka[open]) { overflow: hidden; }
+  .porachka { width: 100vw; height: 100dvh; margin: 0; border-radius: 0; transform: translateY(100%); opacity: 1; }
+  .porachka[open] { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+  @starting-style { .porachka[open] { transform: translateY(100%); opacity: 1; } }
+  .por__menu { gap: 8px; padding: 14px var(--g) 0; }
+  .por__menu h2 { font-size: 38px; line-height: 48px; }
+  .por__zatvori { top: 14px; right: 6px; color: inherit; }
+  .por__zatvori:focus-visible { outline-color: var(--cherno); }
+  .por__kat { margin-inline: calc(-1 * var(--g)); padding-inline: var(--g); scrollbar-width: none; }
+  .por__kat button { font-size: 22px; }
+  .por__kat [data-kat="izbrani"]:not([hidden]) { display: block; }
+  .por__yastia img { width: 96px; height: 96px; }
+  .samo-izbrani li:not(.ima) { display: none; }
+  .por__suma { gap: 10px; padding: 12px var(--g) calc(12px + env(safe-area-inset-bottom)); }
+  .por__suma h3, .por__suma .por__izbrani, .por__suma .por__prazno { display: none; }
+  .por__app { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .por__belezhka { font-size: 15px; line-height: 1.35; }
+  .app { height: 94px; }
+  .app__lice { padding: 10px 12px; }
+  .app__ime { font-size: 20px; }
+  .app__red { flex-direction: column; gap: 1px; }
+  .app__suma { font-size: min(25px, 7.2vw); line-height: 1.05; }
+  .app__razlika { font-size: 16px; min-height: 18px; }
+  .lenta { position: fixed; inset: auto 0 0; z-index: 9; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px var(--g) calc(8px + env(safe-area-inset-bottom)); background: var(--cherno); transition: transform .2s var(--kriva); }
   .lenta .btn { height: 52px; font-size: 19px; }
   .lenta .btn__in > span { padding-inline: 4px; }
   .lenta .btn--sv .btn__in > span { background: var(--fon); }
@@ -224,8 +319,10 @@ h1 { font: inherit; transform-origin: 50% 40%; }
   .yastie--vodi .cena { font-size: 32px; }
   .yastie--tekst { border-top-width: 2px; }
   .yastie--tekst h3 { font-size: 21px; }
-  .yastie:not(.yastie--vodi) .obrat__b a { font-size: 21px; gap: 8px; }
-  .yastia--edno .obrat__b a { font-size: 30px !important; }
+  .yastie:not(.yastie--vodi) .obrat__b a { font: 800 20px/1 var(--cond); }
+  .yastie:not(.yastie--vodi) .obrat__b .str { display: none; }
+  .yastie:not(.yastie--vodi) .obrat__dobavi { font-size: 22px; }
+  .lenta .btn[data-broi]::after { top: -4px; right: -4px; background: var(--fon); color: var(--cherno); }
   .oshte .btn { width: 100%; }
   .citat blockquote { text-indent: 0; }
   .kade { grid-template-columns: minmax(0, 1fr); }

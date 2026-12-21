@@ -1,5 +1,5 @@
 // 3D маклюбът. Геометрията (maklub.bin) и текстурите идват от tools/, снети от истинските снимки.
-import * as T from './three.min.js';
+import * as T from './three.min.js?v=2';
 
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const ease = t => 1 - (1 - t) ** 3, inOut = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
@@ -16,13 +16,18 @@ function studio(renderer) {
   const p = new T.PMREMGenerator(renderer), t = p.fromScene(s, .03).texture; p.dispose(); return t;
 }
 
-// обратното на пакетирането в tools/model.mjs: байтове по канали + разлики
-function unpack(bin, at, Type, n, st) {
-  const b = Type.BYTES_PER_ELEMENT, src = new Uint8Array(bin, at, n * b), a = new Type(n), dst = new Uint8Array(a.buffer); let r = 0;
-  for (let c = 0; c < st; c++) for (let k = 0; k < b; k++) for (let i = c; i < n; i += st) dst[i * b + k] = src[r++];
-  for (let i = st; i < n; i++) a[i] += a[i - st];
+// обратното на пакетирането в tools/model.mjs: байтове по канали, разлики и стъпка на закръгляне
+function bytes(bin, at, n, b) {
+  const src = new Uint8Array(bin, at, n * b), dst = new Uint8Array(n * b); let r = 0;
+  for (let k = 0; k < b; k++) for (let i = k; i < dst.length; i += b) dst[i] = src[r++];
+  return b === 2 ? new Uint16Array(dst.buffer) : dst;
+}
+function unpack(bin, at, Type, n, st, mul) {
+  const b = Type.BYTES_PER_ELEMENT, a = new Type(n * st);
+  for (let c = 0; c < st; c++) for (let z = bytes(bin, at + c * n * b, n, b), v = 0, i = 0; i < n; i++) a[i * st + c] = (v += (z[i] >>> 1) ^ -(z[i] & 1)) * mul;
   return a;
 }
+function indices(bin, at, n) { const a = bytes(bin, at, n, 2); let top = 0; for (let i = 0; i < n; i++) { const c = a[i]; a[i] = top - c; if (!c) top++; } return a; }
 
 export async function createMaklub(canvas, { small = false } = {}) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -35,8 +40,10 @@ export async function createMaklub(canvas, { small = false } = {}) {
   key.shadow.mapSize.setScalar(small ? 1024 : 2048); Object.assign(key.shadow.camera, { left: -3, right: 3, top: 4.6, bottom: -2.6, near: 1, far: 14 }); key.shadow.bias = -.0006; key.shadow.normalBias = .018; key.shadow.radius = 5;
   scene.add(key, key.target);
 
-  const tl = new T.TextureLoader(), tex = (n, srgb = true) => tl.loadAsync(new URL(n, HERE).href).then(t => { t.flipY = false; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = small ? 4 : 8; return t; });
-  const [bin, hl, hr, pl, ze, sy] = await Promise.all([fetch(new URL('maklub.bin', HERE)).then(r => { if (!r.ok) throw Error('maklub.bin ' + r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }), tex('hlyab.webp'), tex('hlyab-relef.webp', false), tex('plunka.webp'), tex('zeleno.webp'), tex('syanka.webp')]);
+  const load = n => fetch(new URL(n, HERE)).then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r; });
+  // createImageBitmap разчита снимката извън главната нишка, за да не насича страницата
+  const tex = async (n, srgb = true) => { const t = new T.Texture(await createImageBitmap(await (await load(n)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })); t.flipY = false; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = small ? 4 : 8; t.needsUpdate = true; return t; };
+  const [bin, hl, hr, pl, ze, sy] = await Promise.all([load('maklub.bin?v=2').then(r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), tex('hlyab.avif?v=2'), tex('hlyab-relef.avif?v=2', false), tex('plunka.avif?v=2'), tex('zeleno.avif?v=2'), tex('syanka.webp?v=2')]);
 
   const open = { value: 0 };
   const mat = o => { const m = new T.MeshPhysicalMaterial({ vertexColors: true, ...o }); m.onBeforeCompile = s => {
@@ -62,13 +69,13 @@ export async function createMaklub(canvas, { small = false } = {}) {
   const root = new T.Group(), layers = {}; scene.add(root);
   { const n = new DataView(bin).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(bin, 4, n))), o = 4 + n;
     for (const q of h.parts) {
-      const g = new T.BufferGeometry(), nb = new T.InterleavedBuffer(unpack(bin, o + q.nrm, Int8Array, q.count * 4, 4), 4), cb = new T.InterleavedBuffer(unpack(bin, o + q.col, Uint8Array, q.count * 4, 4), 4);
-      const pos = new T.InterleavedBuffer(unpack(bin, o + q.pos, Int16Array, q.count * 4, 4), 4);
+      const g = new T.BufferGeometry(), nb = new T.InterleavedBuffer(unpack(bin, o + q.nrm, Int8Array, q.count, 4, 4), 4), cb = new T.InterleavedBuffer(unpack(bin, o + q.col, Uint8Array, q.count, 4, 5), 4);
+      const pos = new T.InterleavedBuffer(unpack(bin, o + q.pos, Int16Array, q.count, 4, 16), 4);
       g.setAttribute('position', new T.InterleavedBufferAttribute(pos, 3, 0, true));
       g.setAttribute('normal', new T.InterleavedBufferAttribute(nb, 3, 0, true)); g.setAttribute('aOwn', new T.InterleavedBufferAttribute(nb, 1, 3, true));
       g.setAttribute('color', new T.InterleavedBufferAttribute(cb, 3, 0, true)); g.setAttribute('aAll', new T.InterleavedBufferAttribute(cb, 1, 3, true));
-      g.setAttribute('uv', new T.BufferAttribute(unpack(bin, o + q.uv, Uint16Array, q.count * 2, 2), 2, true));
-      g.setIndex(new T.BufferAttribute(unpack(bin, o + q.idx, q.wide ? Uint32Array : Uint16Array, q.index, 3), 1));
+      g.setAttribute('uv', new T.BufferAttribute(unpack(bin, o + q.uv, Uint16Array, q.count, 2, 64), 2, true));
+      g.setIndex(new T.BufferAttribute(indices(bin, o + q.idx, q.index), 1));
       const m = new T.Mesh(g, mats[q.mat]); m.scale.setScalar(h.scale); m.castShadow = m.receiveShadow = true; m.frustumCulled = false;
       (layers[q.layer] ||= new T.Group()).add(m);
     } }
@@ -91,5 +98,7 @@ export async function createMaklub(canvas, { small = false } = {}) {
   };
   const size = (w, h, dpr) => { renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   const p3 = new T.Vector3(), anchor = (k, x, y, z) => { p3.set(x, y, z); layers[k].localToWorld(p3); p3.project(camera); return [p3.x * .5 + .5, .5 - p3.y * .5]; };
+  // шейдърите се компилират, без да спират страницата
+  await renderer.compileAsync(scene, camera);
   return { state: st, draw, size, anchor, camera, renderer, layers, dispose: () => renderer.dispose() };
 }
