@@ -1,5 +1,5 @@
 // 3D маклюбът. Геометрията (maklub.bin) и текстурите идват от tools/, снети от истинските снимки.
-import * as T from './three.min.js?v=3';
+import * as T from './three.min.js?v=4';
 
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const ease = t => 1 - (1 - t) ** 3, inOut = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
@@ -43,7 +43,7 @@ export async function createMaklub(canvas, { small = false } = {}) {
   const load = n => fetch(new URL(n, HERE)).then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r; });
   // createImageBitmap разчита снимката извън главната нишка, за да не насича страницата
   const tex = async (n, srgb = true) => { const t = new T.Texture(await createImageBitmap(await (await load(n)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })); t.flipY = false; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = small ? 4 : 8; t.needsUpdate = true; return t; };
-  const [bin, hl, hr, pl, ze, sy] = await Promise.all([load('maklub.bin?v=3').then(r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), tex('hlyab.avif?v=3'), tex('hlyab-relef.avif?v=3', false), tex('plunka.avif?v=3'), tex('zeleno.avif?v=3'), tex('syanka.webp?v=3')]);
+  const [bin, hl, hr, pl, ze, sy] = await Promise.all([load('maklub.bin?v=4').then(r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), tex('hlyab.avif?v=4'), tex('hlyab-relef.avif?v=4', false), tex('plunka.avif?v=4'), tex('zeleno.avif?v=4'), tex('syanka.webp?v=4')]);
 
   const open = { value: 0 };
   const mat = o => { const m = new T.MeshPhysicalMaterial({ vertexColors: true, ...o }); m.onBeforeCompile = s => {
